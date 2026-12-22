@@ -250,7 +250,8 @@ final class ClientMetadataLifecycleTest extends WP_UnitTestCase {
 			'localhost subdomain'        => self::metadataBodyWithOverrides( array( 'redirect_uris' => array( 'http://app.localhost/callback' ) ) ),
 			'localhost suffix'           => self::metadataBodyWithOverrides( array( 'redirect_uris' => array( 'http://localhost.example/callback' ) ) ),
 			'unsupported response type'  => self::metadataBodyWithOverrides( array( 'response_types' => array( 'token' ) ) ),
-			'unsupported grant type'     => self::metadataBodyWithOverrides( array( 'grant_types' => array( 'authorization_code', 'client_credentials' ) ) ),
+			'only unsupported grants'    => self::metadataBodyWithOverrides( array( 'grant_types' => array( 'client_credentials' ) ) ),
+			'non-string grant type'      => self::metadataBodyWithOverrides( array( 'grant_types' => array( 'authorization_code', 1 ) ) ),
 			'C0 display control'         => self::metadataBodyWithOverrides( array( 'client_name' => "Unsafe\nclient" ) ),
 			'C1 display control'         => self::metadataBodyWithOverrides( array( 'client_name' => "Unsafe\u{0085}client" ) ),
 			'bidirectional override'     => self::metadataBodyWithOverrides( array( 'client_name' => "Safe\u{202E}evil" ) ),
@@ -265,6 +266,19 @@ final class ClientMetadataLifecycleTest extends WP_UnitTestCase {
 			}
 			self::assertTrue( $rejected, 'Invalid metadata was accepted: ' . $case );
 		}
+	}
+
+	/** Verifies unsupported grant types are dropped instead of rejecting the document. */
+	public function testMetadataValidationIgnoresUnsupportedGrantTypes(): void {
+		$identifier = ClientMetadataIdentifier::fromString( self::CLIENT_ID );
+		$supported  = array( 'authorization_code', 'refresh_token' );
+		$extended   = array_merge( $supported, array( 'urn:ietf:params:oauth:grant-type:jwt-bearer' ) );
+
+		$metadata = ClientMetadataDocumentValidator::validate( self::metadataBodyWithOverrides( array( 'grant_types' => $extended ) ), $identifier );
+		$plain    = ClientMetadataDocumentValidator::validate( self::metadataBodyWithOverrides( array( 'grant_types' => $supported ) ), $identifier );
+
+		self::assertSame( $supported, $metadata->grantTypes() );
+		self::assertSame( $plain->fingerprint(), $metadata->fingerprint() );
 	}
 
 	/**
