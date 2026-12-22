@@ -110,7 +110,7 @@ final class ClientMetadataDocumentValidator {
 	}
 
 	/**
-	 * Validates the requested grant-type list.
+	 * Validates the requested grant-type list and drops unsupported grant types.
 	 *
 	 * @param mixed $candidate Candidate grant list.
 	 * @return list<string>|null
@@ -122,8 +122,11 @@ final class ClientMetadataDocumentValidator {
 
 		$validated = array();
 		foreach ( $candidate as $grantType ) {
-			if ( ! is_string( $grantType ) || ! in_array( $grantType, array( Client::GRANT_AUTHORIZATION_CODE, Client::GRANT_REFRESH_TOKEN ), true ) ) {
+			if ( ! is_string( $grantType ) ) {
 				return null;
+			}
+			if ( ! in_array( $grantType, array( Client::GRANT_AUTHORIZATION_CODE, Client::GRANT_REFRESH_TOKEN ), true ) ) {
+				continue;
 			}
 			$validated[] = $grantType;
 		}
