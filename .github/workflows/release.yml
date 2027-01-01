@@ -62,14 +62,14 @@ jobs:
                   echo "EXPECTED_VERSION=${RELEASE_VERSION}" >> "${GITHUB_ENV}"
 
             - name: Set up PHP
-              uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+              uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
               with:
                   php-version: '8.4'
                   coverage: none
                   tools: composer
 
             - name: Set up Node.js
-              uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+              uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
               with:
                   node-version-file: .nvmrc
                   cache: npm
@@ -180,7 +180,7 @@ jobs:
                   test "${current_tag_commit}" = "${VERIFIED_COMMIT}"
 
             - name: Publish the verified GitHub Release
-              uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3.0.3
+              uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3.1.1
               with:
                   tag_name: ${{ inputs.version }}
                   name: Charter ${{ inputs.version }}
